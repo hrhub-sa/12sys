@@ -1,0 +1,32 @@
+# RAF Backend - Apache Router
+# Enable clean routing & CORS on Hostinger shared hosting
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /backend/
+
+    # Do not rewrite existing files/dirs
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Route /api/foo -> api/foo.php  (if not already .php)
+    RewriteRule ^api/(.+)$ api/$1.php [L,QSA]
+</IfModule>
+
+# Forward Authorization header (some Hostinger servers strip it)
+<IfModule mod_headers.c>
+    SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>
+
+# Increase upload limits for employee documents (Hostinger allows overrides)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 20M
+    php_value post_max_size 25M
+    php_value memory_limit 256M
+</IfModule>
+
+# Deny access to config
+<FilesMatch "^(config|includes)">
+    Require all denied
+</FilesMatch>
