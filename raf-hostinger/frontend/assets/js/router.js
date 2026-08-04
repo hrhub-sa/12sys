@@ -5,6 +5,7 @@ import { renderLogin } from './modules/login.js';
 import { renderDashboard } from './modules/dashboard.js';
 import { renderEmployees } from './modules/employees.js';
 import { renderTasks } from './modules/tasks.js';
+import { renderPurchases } from './modules/purchases.js';
 import { renderRoles } from './modules/roles.js';
 import { renderUsers } from './modules/users.js';
 import { renderDepartments } from './modules/departments.js';
@@ -13,6 +14,7 @@ import { renderImport } from './modules/import.js';
 const ROUTES = {
   '/dashboard':   { title: 'الرئيسية',              module: 'dashboard',   icon: 'fa-gauge-high',       render: renderDashboard },
   '/tasks':       { title: 'المهام والمسارات',      module: 'tasks',       icon: 'fa-list-check',       render: renderTasks },
+  '/purchases':   { title: 'المشتريات',              module: 'purchases',   icon: 'fa-cart-shopping',    render: renderPurchases },
   '/employees':   { title: 'الموارد البشرية',       module: 'employees',   icon: 'fa-users',            render: renderEmployees },
   '/departments': { title: 'الأقسام',               module: 'departments', icon: 'fa-building-user',    render: renderDepartments },
   '/roles':       { title: 'الأدوار والصلاحيات',    module: 'roles',       icon: 'fa-shield-halved',    render: renderRoles },

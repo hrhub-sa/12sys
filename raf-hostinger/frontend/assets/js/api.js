@@ -97,6 +97,15 @@ export const api = {
     act: (data) => request('tasks/act', { method: 'POST', body: data }),
     delete: (id) => request('tasks/delete', { method: 'POST', body: { id } }),
   },
+  purchases: {
+    list: (scope = 'my') => request(`purchases/list?scope=${scope}`),
+    kpi: () => request('purchases/kpi'),
+    get: (id) => request(`purchases/get?id=${id}`),
+    create: (data) => request('purchases/create', { method: 'POST', body: data }),
+    stepAction: (formData) => request('purchases/step_action', { method: 'POST', body: formData, isForm: true }),
+    delete: (id) => request('purchases/delete', { method: 'POST', body: { id } }),
+    downloadUrl: (id) => `${BASE()}/api/purchases/download.php?id=${id}`,
+  },
   import: {
     preview: (file) => {
       const fd = new FormData(); fd.append('file', file);

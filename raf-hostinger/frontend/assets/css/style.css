@@ -521,3 +521,88 @@ table.data .row-actions { display: flex; gap: 6px; }
   margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
 }
 .expiry-item .lbl { color: var(--neutral-700); font-size: var(--fs-sm); }
+
+/* =========================================================================
+   Purchase Timeline (Vertical)
+   ========================================================================= */
+.purchase-timeline {
+  position: relative;
+  padding: 8px 0;
+}
+.purchase-timeline::before {
+  content: '';
+  position: absolute;
+  top: 20px; bottom: 20px;
+  right: 20px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--brand-gold), var(--brand-bronze), var(--neutral-200));
+}
+.timeline-step {
+  position: relative;
+  padding: 8px 60px 20px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.timeline-marker {
+  position: absolute;
+  top: 4px; right: 8px;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 11px; font-weight: 700;
+  background: var(--neutral-300);
+  z-index: 1;
+  border: 3px solid var(--pure-white);
+  box-shadow: 0 0 0 2px var(--neutral-300);
+}
+.timeline-step.timeline-active .timeline-marker {
+  background: var(--brand-bronze);
+  box-shadow: 0 0 0 2px var(--brand-bronze), 0 0 12px rgba(143,121,97,.4);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--brand-bronze), 0 0 8px rgba(143,121,97,.3); }
+  50% { box-shadow: 0 0 0 2px var(--brand-bronze), 0 0 20px rgba(143,121,97,.6); }
+}
+.timeline-step.timeline-approved .timeline-marker {
+  background: var(--status-active);
+  box-shadow: 0 0 0 2px var(--status-active);
+}
+.timeline-step.timeline-rejected .timeline-marker {
+  background: var(--status-suspended);
+  box-shadow: 0 0 0 2px var(--status-suspended);
+}
+.timeline-step.timeline-returned .timeline-marker {
+  background: var(--status-leave);
+  box-shadow: 0 0 0 2px var(--status-leave);
+}
+.timeline-content {
+  flex: 1;
+  padding: 12px 16px;
+  background: var(--off-white);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--neutral-200);
+  transition: all var(--transition);
+}
+.timeline-step.timeline-active .timeline-content {
+  background: rgba(143,121,97,.08);
+  border-color: var(--brand-bronze);
+}
+.timeline-step.timeline-approved .timeline-content {
+  background: rgba(16,185,129,.06);
+  border-color: rgba(16,185,129,.3);
+}
+.timeline-step.timeline-rejected .timeline-content {
+  background: rgba(239,68,68,.06);
+  border-color: rgba(239,68,68,.3);
+}
+.timeline-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.timeline-meta {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  font-size: 12px; color: var(--neutral-600);
+}
+.timeline-time { font-size: 11px; color: var(--neutral-600); margin-top: 6px; }
+
+/* Pending badge (extra) */
+.badge-pending { background: rgba(107,114,128,.14); color: #4b5563; }

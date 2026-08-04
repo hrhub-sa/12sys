@@ -1,0 +1,5 @@
+# Prevent direct access to uploaded files (must go through download endpoint)
+<Files "*">
+    Require all denied
+</Files>
+Options -Indexes

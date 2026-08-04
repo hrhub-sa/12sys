@@ -43,3 +43,11 @@ Build a full PHP 8.2 + MySQL + HTML/CSS/JS enterprise management system for Host
 ## Test Credentials
 - admin@raf.local / Raf@12345 (site_creator)
 - manager@raf.local / Manager@12345 (company_manager)
+
+## Update (2026-08-04): Procurement Module Added
+- 4 new tables: purchase_requests, purchase_workflow_steps, purchase_comments, purchase_attachments
+- Endpoints: /api/purchases/{list,kpi,get,create,step_action,delete,download}
+- Frontend module with KPI cards, vertical timeline (pulsing active step), dynamic step builder, action box (approve/return/reject) with multi-file upload
+- Migration script: database/migration_procurement.sql (idempotent for existing installs)
+- File storage: backend/uploads/purchases/<id>/ (protected via .htaccess, served through download endpoint)
+- End-to-end tested: create → 4-step workflow → return-to-prev → re-approve → completion, with 6 comments and 2 uploaded attachments verified

@@ -252,12 +252,13 @@ SET FOREIGN_KEY_CHECKS = 1;
 INSERT INTO `modules` (`slug`,`name_ar`,`name_en`,`icon`,`sort_order`) VALUES
 ('dashboard','الرئيسية','Dashboard','layout-dashboard',1),
 ('tasks','المهام والمسارات','Tasks','list-checks',2),
-('employees','الموارد البشرية','Employees','users',3),
-('departments','الأقسام','Departments','building-2',4),
-('roles','الأدوار والصلاحيات','Roles & Permissions','shield-check',5),
-('users','المستخدمون','Users',' user-cog',6),
-('import','استيراد Excel','Excel Import','file-spreadsheet',7),
-('reports','التقارير','Reports','file-bar-chart',8);
+('purchases','المشتريات','Procurement','shopping-cart',3),
+('employees','الموارد البشرية','Employees','users',4),
+('departments','الأقسام','Departments','building-2',5),
+('roles','الأدوار والصلاحيات','Roles & Permissions','shield-check',6),
+('users','المستخدمون','Users',' user-cog',7),
+('import','استيراد Excel','Excel Import','file-spreadsheet',8),
+('reports','التقارير','Reports','file-bar-chart',9);
 
 -- Roles (الأدوار)
 INSERT INTO `roles` (`name_ar`,`name_en`,`slug`,`is_system`,`description`) VALUES
@@ -274,21 +275,22 @@ SELECT 1, id, 'edit' FROM `modules`;
 INSERT INTO `permissions` (`role_id`,`module_id`,`level`)
 SELECT 2, id, CASE WHEN slug='roles' THEN 'view' ELSE 'edit' END FROM `modules`;
 
--- Permissions: Department Manager = edit tasks/employees, view others, no roles
+-- Permissions: Department Manager = edit tasks/employees, action purchases, view others, no roles
 INSERT INTO `permissions` (`role_id`,`module_id`,`level`)
 SELECT 3, id,
   CASE
     WHEN slug IN ('tasks','employees') THEN 'edit'
+    WHEN slug = 'purchases' THEN 'action'
     WHEN slug IN ('dashboard','departments','reports','import') THEN 'view'
     ELSE 'none'
   END
 FROM `modules`;
 
--- Permissions: Employee = view dashboard, edit tasks (own only, enforced in code), view employees
+-- Permissions: Employee = view dashboard, action tasks/purchases (own only, enforced in code), view employees
 INSERT INTO `permissions` (`role_id`,`module_id`,`level`)
 SELECT 4, id,
   CASE
-    WHEN slug IN ('dashboard','tasks') THEN 'action'
+    WHEN slug IN ('dashboard','tasks','purchases') THEN 'action'
     WHEN slug='employees' THEN 'view'
     ELSE 'none'
   END
@@ -311,3 +313,71 @@ INSERT INTO `users` (`full_name`,`email`,`phone`,`password_hash`,`role_id`,`depa
 -- Sample company manager
 INSERT INTO `users` (`full_name`,`email`,`phone`,`password_hash`,`role_id`,`department_id`,`is_active`) VALUES
 ('أحمد الغامدي','manager@raf.local','+966500000001','$2y$10$3H1oQ2i7BpPqJ7C0G8P4nOoXH7CkP2mZq3RfNqLzC5vBQZlqZ2q7C',2,1,1);
+
+-- =====================================================================
+-- Procurement Module Tables
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS `purchase_requests` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `request_code` VARCHAR(40) NOT NULL UNIQUE,
+  `title` VARCHAR(255) NOT NULL,
+  `description` TEXT DEFAULT NULL,
+  `estimated_cost` DECIMAL(12,2) DEFAULT NULL,
+  `created_by` INT UNSIGNED NOT NULL,
+  `current_step_index` INT UNSIGNED NOT NULL DEFAULT 1,
+  `status` ENUM('draft','in_progress','completed','rejected','returned') NOT NULL DEFAULT 'in_progress',
+  `completed_at` TIMESTAMP NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_status` (`status`),
+  KEY `idx_creator` (`created_by`),
+  CONSTRAINT `fk_purchase_creator` FOREIGN KEY (`created_by`) REFERENCES `users`(`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_workflow_steps` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `purchase_id` INT UNSIGNED NOT NULL,
+  `step_order` INT UNSIGNED NOT NULL,
+  `step_name` VARCHAR(160) NOT NULL,
+  `assigned_to_user_id` INT UNSIGNED NOT NULL,
+  `status` ENUM('pending','active','approved','rejected','returned') NOT NULL DEFAULT 'pending',
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `acted_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_purchase_step` (`purchase_id`,`step_order`),
+  KEY `idx_assignee` (`assigned_to_user_id`),
+  CONSTRAINT `fk_pstep_purchase` FOREIGN KEY (`purchase_id`) REFERENCES `purchase_requests`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_pstep_user` FOREIGN KEY (`assigned_to_user_id`) REFERENCES `users`(`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_comments` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `purchase_id` INT UNSIGNED NOT NULL,
+  `step_id` INT UNSIGNED DEFAULT NULL,
+  `user_id` INT UNSIGNED NOT NULL,
+  `comment_text` TEXT NOT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_purchase` (`purchase_id`),
+  CONSTRAINT `fk_pcom_purchase` FOREIGN KEY (`purchase_id`) REFERENCES `purchase_requests`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_pcom_step` FOREIGN KEY (`step_id`) REFERENCES `purchase_workflow_steps`(`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_pcom_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_attachments` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `purchase_id` INT UNSIGNED NOT NULL,
+  `step_id` INT UNSIGNED DEFAULT NULL,
+  `uploaded_by_user_id` INT UNSIGNED NOT NULL,
+  `file_path` VARCHAR(500) NOT NULL,
+  `file_name` VARCHAR(255) NOT NULL,
+  `mime_type` VARCHAR(120) DEFAULT NULL,
+  `file_size` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_purchase` (`purchase_id`),
+  CONSTRAINT `fk_patt_purchase` FOREIGN KEY (`purchase_id`) REFERENCES `purchase_requests`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_patt_step` FOREIGN KEY (`step_id`) REFERENCES `purchase_workflow_steps`(`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_patt_user` FOREIGN KEY (`uploaded_by_user_id`) REFERENCES `users`(`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
