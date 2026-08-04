@@ -101,10 +101,12 @@ export const api = {
     list: (scope = 'my') => request(`purchases/list?scope=${scope}`),
     kpi: () => request('purchases/kpi'),
     get: (id) => request(`purchases/get?id=${id}`),
-    create: (data) => request('purchases/create', { method: 'POST', body: data }),
+    create: (formData) => request('purchases/create', { method: 'POST', body: formData, isForm: true }),
     stepAction: (formData) => request('purchases/step_action', { method: 'POST', body: formData, isForm: true }),
     delete: (id) => request('purchases/delete', { method: 'POST', body: { id } }),
     downloadUrl: (id) => `${BASE()}/api/purchases/download.php?id=${id}`,
+    settings: () => request('purchases/settings'),
+    saveSettings: (settings) => request('purchases/save_settings', { method: 'POST', body: { settings } }),
   },
   import: {
     preview: (file) => {

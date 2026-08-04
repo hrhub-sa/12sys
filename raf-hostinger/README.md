@@ -185,3 +185,10 @@ mysql -u USER -p DBNAME < database/migration_procurement.sql
 
 ### مجلد المرفقات
 تُخزّن الفواتير والصور في `backend/uploads/purchases/<request_id>/` كملفات على الخادم. المجلد محمي عبر `.htaccess` بحيث لا يمكن الوصول المباشر — كل التنزيلات تمر عبر `/api/purchases/download`.
+
+### ترقية v2 (بنود متعددة + إعدادات مسار مسبقة)
+لتفعيل التحسينات الجديدة على تنصيب موجود:
+```
+mysql -u USER -p DBNAME < database/migration_procurement_v2.sql
+```
+هذا يضيف جدولي `purchase_items` (البنود مع الكمية والسعر) و`purchase_workflow_settings` (المسؤولون الافتراضيون للمراحل الأربع)، ويحتوي على قيم بذرية جاهزة. بعدها ادخل بحساب المسؤول → المشتريات → "إعدادات مسار العمل" واختر الموظف المسؤول لكل مرحلة.

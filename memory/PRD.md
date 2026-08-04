@@ -51,3 +51,12 @@ Build a full PHP 8.2 + MySQL + HTML/CSS/JS enterprise management system for Host
 - Migration script: database/migration_procurement.sql (idempotent for existing installs)
 - File storage: backend/uploads/purchases/<id>/ (protected via .htaccess, served through download endpoint)
 - End-to-end tested: create → 4-step workflow → return-to-prev → re-approve → completion, with 6 comments and 2 uploaded attachments verified
+
+## Update (2026-08-04): Procurement v2 Refactor
+- New tables: `purchase_items`, `purchase_workflow_settings`
+- Migration file: `database/migration_procurement_v2.sql` (idempotent)
+- Create request: multipart with `items` JSON array + `files[]` for initial attachments; workflow assignees NO LONGER selectable by creator (auto-loaded from settings)
+- Grand total auto-calculated (qty × unit_price → sum → stored in `estimated_cost`)
+- New endpoints: `GET /purchases/settings`, `POST /purchases/save_settings` (admin/manager `edit` on purchases only)
+- Frontend: dynamic multi-item table with live calc, initial file drop, workflow preview (read-only), settings modal for admins, itemized table + grand total banner in details view
+- End-to-end tested: settings save, multi-item create with grand_total=33000, permission enforcement (employee can create but 403 on save_settings), attachments correctly tagged INITIAL vs step-specific
