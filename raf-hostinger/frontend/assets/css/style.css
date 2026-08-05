@@ -606,3 +606,94 @@ table.data .row-actions { display: flex; gap: 6px; }
 
 /* Pending badge (extra) */
 .badge-pending { background: rgba(107,114,128,.14); color: #4b5563; }
+
+/* =========================================================================
+   Nav Group (Dropdown)
+   ========================================================================= */
+.nav-group { margin-bottom: 4px; }
+.nav-group-header { cursor: pointer; }
+.nav-group-header .chev { font-size: 11px; transition: transform .2s ease; }
+.nav-group.open .nav-group-header .chev { transform: rotate(-180deg); }
+.nav-group-header.active-group { color: var(--brand-gold); }
+.nav-group-children {
+  overflow: hidden; max-height: 0; opacity: 0;
+  transition: max-height .3s cubic-bezier(.4,0,.2,1), opacity .2s ease;
+}
+.nav-group.open .nav-group-children { max-height: 400px; opacity: 1; }
+.nav-sub-item {
+  padding-right: 40px !important;
+  font-size: 13px !important;
+  background: transparent !important;
+  color: rgba(255,255,255,.55) !important;
+  position: relative;
+}
+.nav-sub-item::before {
+  content: ''; position: absolute; right: 22px; top: 50%;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,.2); transform: translateY(-50%);
+}
+.nav-sub-item.active {
+  background: rgba(143,121,97,.2) !important;
+  color: white !important;
+  box-shadow: none !important;
+}
+.nav-sub-item.active::before { background: var(--brand-gold); box-shadow: 0 0 8px var(--brand-gold); }
+
+/* =========================================================================
+   Doc Badges (HR + Investors)
+   ========================================================================= */
+.doc-badges { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.doc-badge {
+  width: 30px; height: 30px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; cursor: pointer;
+  border: 1.5px solid var(--neutral-200);
+  background: white; color: var(--neutral-400);
+  transition: all var(--transition);
+  position: relative;
+}
+.doc-badge:hover { transform: translateY(-2px); }
+.doc-badge.uploaded {
+  background: rgba(16,185,129,.12);
+  border-color: rgba(16,185,129,.4);
+  color: var(--status-active);
+}
+.doc-badge.uploaded::after {
+  content: '✓'; position: absolute; top: -4px; left: -4px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--status-active); color: white;
+  font-size: 9px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.doc-badge.missing:hover {
+  border-color: var(--brand-bronze); color: var(--brand-bronze);
+}
+
+/* =========================================================================
+   Leaflet Map Container
+   ========================================================================= */
+.map-container {
+  height: calc(100vh - 220px); min-height: 500px;
+  border-radius: var(--radius-lg); overflow: hidden;
+  border: 1px solid var(--neutral-200);
+  box-shadow: var(--shadow);
+}
+.leaflet-container { font-family: var(--font-sans) !important; }
+.map-popup h4 { margin: 0 0 6px; font-weight: 600; }
+.map-popup .row { font-size: 12px; color: var(--neutral-600); margin-bottom: 4px; }
+.map-popup .status-pill {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 600;
+}
+
+/* Assignee chips */
+.assignee-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(143,121,97,.1); color: var(--brand-bronze);
+  font-size: 12px; font-weight: 500;
+  margin: 2px;
+}
+.assignee-chip .dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--brand-bronze);
+}

@@ -51,7 +51,13 @@ if ($action === 'list') {
     }
     if ($status !== '') { $where[] = 'e.status = ?'; $params[] = $status; }
     if ($dept > 0)      { $where[] = 'e.department_id = ?'; $params[] = $dept; }
-    $sql = 'SELECT e.*, d.name_ar AS department_name
+    $sql = 'SELECT e.*, d.name_ar AS department_name,
+                   (SELECT MAX(id) FROM employee_documents WHERE employee_id = e.id AND doc_type = "id_copy") AS doc_id_copy,
+                   (SELECT MAX(id) FROM employee_documents WHERE employee_id = e.id AND doc_type = "passport") AS doc_passport,
+                   (SELECT MAX(id) FROM employee_documents WHERE employee_id = e.id AND doc_type = "national_address") AS doc_national_address,
+                   (SELECT MAX(id) FROM employee_documents WHERE employee_id = e.id AND doc_type = "contract") AS doc_contract,
+                   (SELECT MAX(id) FROM employee_documents WHERE employee_id = e.id AND doc_type = "bank_details") AS doc_bank_details,
+                   (SELECT COUNT(*) FROM employee_documents WHERE employee_id = e.id) AS docs_count
             FROM employees e LEFT JOIN departments d ON d.id = e.department_id';
     if ($where) $sql .= ' WHERE ' . implode(' AND ', $where);
     $sql .= ' ORDER BY e.id DESC LIMIT 500';

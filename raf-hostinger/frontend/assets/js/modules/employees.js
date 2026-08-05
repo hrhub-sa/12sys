@@ -77,6 +77,7 @@ export async function renderEmployees(root) {
             h('th', {}, ['الحالة']),
             h('th', {}, ['انتهاء الهوية']),
             h('th', {}, ['انتهاء العقد']),
+            h('th', {}, ['المرفقات']),
             h('th', {}, ['إجراءات']),
           ])]),
           h('tbody', {}, rows.map(e => h('tr', {}, [
@@ -88,6 +89,14 @@ export async function renderEmployees(root) {
             h('td', { html: `<span class="badge badge-${e.status}">${STATUS_LABEL[e.status]}</span>` }),
             h('td', { html: e.id_expiry ? daysBadge(e.days_id) : '<span class="text-muted">—</span>' }),
             h('td', { html: e.contract_end ? daysBadge(e.days_contract) : '<span class="text-muted">—</span>' }),
+            h('td', {}, [
+              h('div', { class: 'doc-badges' }, [
+                docBadgeOf(e, 'id_copy', 'صورة الهوية', 'fa-id-card'),
+                docBadgeOf(e, 'passport', 'جواز السفر', 'fa-passport'),
+                docBadgeOf(e, 'national_address', 'التأمين الصحي', 'fa-shield-heart'),
+                docBadgeOf(e, 'contract', 'العقد', 'fa-file-contract'),
+              ]),
+            ]),
             h('td', {}, [
               h('div', { class: 'row-actions' }, [
                 h('button', { class: 'btn btn-ghost btn-sm', title: 'عرض', onClick: () => openEmployeeView(e.id), 'data-testid': `view-emp-${e.id}` }, [h('i', { class: 'fa-solid fa-eye' })]),
@@ -109,6 +118,76 @@ export async function renderEmployees(root) {
 }
 
 function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+function docBadgeOf(emp, docType, label, iconClass) {
+  const attId = emp[`doc_${docType}`];
+  const uploaded = !!attId;
+  return h('div', {
+    class: `doc-badge ${uploaded ? 'uploaded' : 'missing'}`,
+    title: label + (uploaded ? ' — مرفوع' : ' — غير مرفوع'),
+    'data-testid': `emp-doc-${docType}-${emp.id}`,
+    onClick: (e) => { e.stopPropagation(); openEmpDocDrawer(emp.id, docType, label); },
+  }, [h('i', { class: `fa-solid ${iconClass}` })]);
+}
+
+async function openEmpDocDrawer(empId, docType, label) {
+  const docs = await api.employees.docs(empId);
+  const filtered = docs.filter(d => d.doc_type === docType);
+  const canEdit = can('employees', 'edit');
+
+  const listEl = h('div', {});
+  const renderList = () => {
+    listEl.innerHTML = '';
+    if (filtered.length === 0) {
+      listEl.appendChild(h('div', { class: 'empty', style: 'padding:20px' }, [h('h4', {}, ['لم يتم رفع أي ملف بعد'])]));
+      return;
+    }
+    filtered.forEach(a => listEl.appendChild(h('div', { class: 'doc-item' }, [
+      h('div', { class: 'doc-info' }, [
+        h('div', { class: 'doc-icon' }, [h('i', { class: 'fa-solid fa-file-lines' })]),
+        h('div', {}, [
+          h('div', { style: 'font-weight:500' }, [a.file_name]),
+          h('div', { style: 'font-size:11px;color:var(--neutral-600)' }, [`${(a.file_size/1024).toFixed(1)} KB · ${fmtDate(a.created_at)}`]),
+        ]),
+      ]),
+      h('div', { class: 'flex gap-2' }, [
+        h('a', { class: 'btn btn-secondary btn-sm', href: api.employees.docUrl(a.id), target: '_blank', 'data-testid': `dl-emp-doc-${a.id}` }, [
+          h('i', { class: 'fa-solid fa-download' }), h('span', {}, ['عرض']),
+        ]),
+        canEdit && h('button', { class: 'btn btn-ghost btn-sm', style: 'color:#ef4444', onClick: async () => {
+          if (await confirmDialog('حذف هذا الملف؟', { danger: true })) {
+            await api.employees.deleteDoc(a.id);
+            toast('تم الحذف', 'success');
+            backdrop.remove();
+            location.reload();
+          }
+        } }, [h('i', { class: 'fa-solid fa-trash' })]),
+      ].filter(Boolean)),
+    ])));
+  };
+  renderList();
+
+  const body = h('div', {}, [
+    listEl,
+    canEdit && h('div', { class: 'mt-3' }, [
+      h('div', { class: 'field' }, [
+        h('label', {}, ['رفع ملف جديد']),
+        h('input', { type: 'file', id: 'emp-file-input', 'data-testid': 'emp-doc-file' }),
+      ]),
+      h('button', { class: 'btn btn-primary btn-sm', 'data-testid': 'btn-upload-emp-doc', onClick: async () => {
+        const f = document.getElementById('emp-file-input').files[0];
+        if (!f) return toast('اختر ملفاً', 'error');
+        try {
+          await api.employees.uploadDoc(empId, docType, f);
+          toast('تم الرفع', 'success');
+          backdrop.remove();
+          location.reload();
+        } catch (err) { toast(err.message, 'error'); }
+      } }, [h('i', { class: 'fa-solid fa-upload' }), h('span', {}, ['رفع'])]),
+    ]),
+  ].filter(Boolean));
+  const backdrop = openModal(`مستند: ${label}`, body);
+}
 
 function openEmployeeModal(existing, parentRoot) {
   const e = existing || {};

@@ -108,6 +108,30 @@ export const api = {
     settings: () => request('purchases/settings'),
     saveSettings: (settings) => request('purchases/save_settings', { method: 'POST', body: { settings } }),
   },
+  investors: {
+    list: (search = '') => request(`investors/list${search ? '?search=' + encodeURIComponent(search) : ''}`),
+    get: (id) => request(`investors/get?id=${id}`),
+    save: (data) => request('investors/save', { method: 'POST', body: data }),
+    delete: (id) => request('investors/delete', { method: 'POST', body: { id } }),
+    mapPoints: () => request('investors/map_points'),
+    uploadDoc: (cid, docType, file) => {
+      const fd = new FormData();
+      fd.append('contract_id', cid); fd.append('doc_type', docType); fd.append('file', file);
+      return request('investors/upload_document', { method: 'POST', body: fd, isForm: true });
+    },
+    deleteDoc: (id) => request('investors/delete_document', { method: 'POST', body: { id } }),
+    downloadUrl: (id) => `${BASE()}/api/investors/download.php?id=${id}`,
+  },
+  units: {
+    list: (scope = 'my') => request(`units/list?scope=${scope}`),
+    get: (id) => request(`units/get?id=${id}`),
+    create: (data) => request('units/create', { method: 'POST', body: data }),
+    stepAction: (formData) => request('units/step_action', { method: 'POST', body: formData, isForm: true }),
+    delete: (id) => request('units/delete', { method: 'POST', body: { id } }),
+    downloadUrl: (id) => `${BASE()}/api/units/download.php?id=${id}`,
+    settings: () => request('units/settings'),
+    saveSettings: (settings) => request('units/save_settings', { method: 'POST', body: { settings } }),
+  },
   import: {
     preview: (file) => {
       const fd = new FormData(); fd.append('file', file);

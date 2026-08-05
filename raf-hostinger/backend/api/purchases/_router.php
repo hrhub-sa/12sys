@@ -428,10 +428,10 @@ if ($action === 'download') {
     exit;
 }
 
-// ============================================================ SETTINGS (read)
+// ============================================================ SETTINGS (read - ADMIN ONLY)
 if ($action === 'settings') {
-    // Anyone viewing purchases can see settings (helpful to know who to expect)
-    Perm::require_level($user, 'purchases', 'view');
+    // Locked: only users with EDIT_FULL on purchases can view or manage default assignees
+    Perm::require_level($user, 'purchases', 'edit');
     $rows = $pdo->query(
         'SELECT s.step_number, s.step_name, s.default_assigned_user_id, u.full_name AS default_assignee_name
          FROM purchase_workflow_settings s

@@ -25,7 +25,6 @@ export async function renderPurchases(root) {
   const user = getUser();
   const isMgr = user.role_slug === 'site_creator' || user.role_slug === 'company_manager';
   const canManageSettings = can('purchases', 'edit');
-
   root.appendChild(h('div', { class: 'page-header' }, [
     h('div', {}, [
       h('h1', {}, ['المشتريات']),
@@ -206,8 +205,12 @@ async function openSettingsModal(root) {
 
 // ---------------------------------------------------------------- CREATE
 async function openCreateModal(root) {
-  // Preview of the workflow that will be applied
-  const settings = await api.purchases.settings();
+  // Preview of the workflow that will be applied (only visible if user has EDIT perm)
+  const canSeeSettings = can('purchases', 'edit');
+  let settings = [];
+  if (canSeeSettings) {
+    try { settings = await api.purchases.settings(); } catch { settings = []; }
+  }
 
   const itemsWrap = h('div', { id: 'items-rows' });
   const grandEl = h('strong', { id: 'grand-total', style: 'font-size:18px;color:var(--brand-bronze)' }, [fmtSar(0)]);
@@ -316,8 +319,8 @@ async function openCreateModal(root) {
       filesInput,
     ]),
 
-    // Workflow preview
-    h('div', { class: 'mt-4', style: 'background:rgba(143,121,97,.05);padding:14px;border-radius:12px;border:1px solid var(--neutral-200)' }, [
+    // Workflow preview — only visible to admins/managers with EDIT_FULL
+    canSeeSettings && settings.length > 0 ? h('div', { class: 'mt-4', style: 'background:rgba(143,121,97,.05);padding:14px;border-radius:12px;border:1px solid var(--neutral-200)' }, [
       h('div', { style: 'font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px' }, [
         h('i', { class: 'fa-solid fa-route', style: 'color:var(--brand-bronze)' }),
         h('span', {}, ['مسار الاعتماد (مُعدّ مسبقاً)']),
@@ -334,6 +337,9 @@ async function openCreateModal(root) {
           ]),
         ])),
       ),
+    ]) : h('div', { style: 'background:rgba(143,121,97,.05);padding:12px;border-radius:8px;font-size:13px;color:var(--neutral-600);margin-top:16px' }, [
+      h('i', { class: 'fa-solid fa-info-circle', style: 'color:var(--brand-bronze);margin-left:6px' }),
+      h('span', {}, ['سيتم توجيه الطلب تلقائياً حسب مسار الاعتماد المُعدّ مسبقاً من قبل المسؤول.']),
     ]),
   ]);
 
